@@ -1,0 +1,71 @@
+metricbeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+# --- Elasticsearch monitoring ---
+metricbeat.modules:
+  - module: elasticsearch
+    xpack.enabled: true
+    period: 10s
+    hosts: ["https://es01:9200", "https://es02:9200", "https://es03:9200"]
+    username: "${METRICBEAT_USER}"
+    password: "${METRICBEAT_PASSWORD}"
+    ssl.certificate_authorities: /usr/share/metricbeat/certs/ca/ca.crt
+    ssl.verification_mode: certificate
+
+  - module: kibana
+    xpack.enabled: true
+    metricsets: ["stats", "status"]
+    period: 10s
+    hosts: "${KIBANA_HOSTS}"
+    username: "${METRICBEAT_USER}"
+    password: "${METRICBEAT_PASSWORD}"
+    ssl.certificate_authorities: /usr/share/metricbeat/certs/ca/ca.crt
+    ssl.verification_mode: certificate
+
+  - module: logstash
+    enabled: true
+    period: 10s
+    hosts: "${LOGSTASH_HOSTS}"
+
+  - module: docker
+    metricsets: ["container", "cpu", "diskio", "healthcheck", "info", "memory", "network"]
+    hosts: ["unix:///var/run/docker.sock"]
+    period: 10s
+    enabled: true
+
+  - module: system
+    enable: true
+    metricsets: ["cpu", "load", "memory", "network", "process", "process_summary", "filesystem"]
+    period: 10s
+    processes: [".*"]
+
+processors:
+  - add_host_metadata: ~
+  - add_docker_metadata: ~
+
+# --- Output to Elasticsearch ---
+output.elasticsearch:
+  enabled: true
+  hosts: ["https://es01:9200", "https://es02:9200", "https://es03:9200"]
+  username: "${METRICBEAT_USER}"
+  password: "${METRICBEAT_PASSWORD}"
+  loadbalance: true
+  ssl.enabled: true
+  ssl.certificate_authorities: /usr/share/metricbeat/certs/ca/ca.crt
+  ssl.verification_mode: certificate
+
+# --- Kibana setup (for dashboards) ---
+setup.kibana:
+  host: "${KIBANA_HOSTS}"
+  username: "${ELASTIC_USER}"
+  password: "${ELASTIC_PASSWORD}"
+  ssl.enabled: true
+  ssl.certificate_authorities: /usr/share/metricbeat/certs/ca/ca.crt
+  ssl.verification_mode: certificate
+
+setup.dashboards.enabled: true    # auto-installs Metricbeat dashboards in Kibana
+setup.ilm.enabled: true           # enables Index Lifecycle Management
+
+
+
