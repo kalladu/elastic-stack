@@ -106,6 +106,7 @@ services:
       - xpack.ml.use_auto_machine_memory_percent=true
     mem_limit: ${MEM_LIMIT}
     ulimits:
+      nofile: 65535
       memlock:
         soft: -1
         hard: -1
@@ -151,6 +152,7 @@ services:
       - xpack.ml.use_auto_machine_memory_percent=true
     mem_limit: ${MEM_LIMIT}
     ulimits:
+      nofile: 65535
       memlock:
         soft: -1
         hard: -1
@@ -196,6 +198,7 @@ services:
       - xpack.ml.use_auto_machine_memory_percent=true
     mem_limit: ${MEM_LIMIT}
     ulimits:
+      nofile: 65535
       memlock:
         soft: -1
         hard: -1
